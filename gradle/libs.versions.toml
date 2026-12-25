@@ -4,7 +4,7 @@ kotlin = "2.2.10"
 coroutines = "1.10.2"
 serialization = "1.9.0"
 okhttp = "5.3.0"
-media3 = "1.11.0"
+media3 = "1.11.2"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

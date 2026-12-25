@@ -21,7 +21,14 @@ export async function waitText(text) {
   throw new Error(`Missing ${text}`);
 }
 function point(node) { const a = node.bounds.match(/\d+/g).map(Number); return { x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2 }; }
+// preview.11 moved these browser/player actions behind "更多". Open that menu when a script asks
+// for one directly, so older flows keep testing the same action through the real hierarchy.
+const disclosed = new Set(['排序', '重新加载', '根目录', '站点', '下载', '设置', '画面设置', '播放信息', '音轨 / 字幕', '定时停止', '索引状态', '刷新索引', '重试', '退出']);
 export async function focus(label, fallback = 20, max = 24) {
+  if (disclosed.has(label)) {
+    const list = await nodes();
+    if (!list.some(n => n.text === label || n['content-desc'] === label) && list.some(n => n.text === '更多')) { await focus('更多', 19); await key(23); await sleep(300); }
+  }
   for (let i = 0; i < max; i++) {
     const list = await nodes();
     const focused = list.find(n => n.focused === 'true');

@@ -4,7 +4,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { adb, serial, exec, app, run, key, focus, nodes, waitText, requireEmulator, launch, metrics, sleep } from './tv-test-driver.mjs';
 await requireEmulator();
 await run('shell', 'am', 'force-stop', app); await launch(); await waitText('9 项');
-await focus('排序', 19); await key(23); await focus('名称', 19); await key(23);
+await focus('排序', 19); await key(23); await focus('排序依据'); await key(23); await focus('名称'); await key(23);
 if ((await nodes()).find(n => n.text === '降序')?.checked === 'true') { await focus('降序'); await key(23); }
 await focus('应用'); await key(23); await waitText('名称升序');
 await focus('打开 Lots');

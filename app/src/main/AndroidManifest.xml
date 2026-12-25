@@ -14,7 +14,8 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.update-files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_file_paths" />
         </provider>
-        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="unspecified"
+        <!-- No screenOrientation: the platform default follows the device; layouts reflow instead of locking. -->
+        <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout" android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent-filter>

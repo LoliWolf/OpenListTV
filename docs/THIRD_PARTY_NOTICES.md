@@ -1,6 +1,6 @@
 # 第三方组件
 
-完整许可与原始 NOTICE 随 APK 打包，可在第三方许可页面查看（1.0.1 预览版入口为“设置 → 关于 OpenList TV → 第三方许可”），也见 [许可文本](../app/src/main/assets/third-party-notices.txt)。以下为解析到的运行时 / 构建辅助依赖，R8 可能仅打包其中子集。
+完整许可与原始 NOTICE 随 APK 打包，可在“设置 → 关于 OpenList TV → 第三方许可”查看，也见 [许可文本](../app/src/main/assets/third-party-notices.txt)。以下为解析到的运行时 / 构建辅助依赖，R8 可能仅打包其中子集。
 
 - androidx.activity:activity-ktx:1.10.1 — The Apache Software License, Version 2.0
 - androidx.activity:activity:1.10.1 — The Apache Software License, Version 2.0
@@ -31,16 +31,16 @@
 - androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4 — The Apache Software License, Version 2.0
 - androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.4 — The Apache Software License, Version 2.0
 - androidx.lifecycle:lifecycle-viewmodel:2.9.4 — The Apache Software License, Version 2.0
-- androidx.media3:media3-common:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-container:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-database:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-datasource-okhttp:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-datasource:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-decoder:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-exoplayer-hls:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-exoplayer:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-extractor:1.11.0 — The Apache Software License, Version 2.0
-- androidx.media3:media3-ui:1.11.0 — The Apache Software License, Version 2.0
+- androidx.media3:media3-common:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-container:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-database:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-datasource-okhttp:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-datasource:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-decoder:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-exoplayer-hls:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-exoplayer:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-extractor:1.11.2 — The Apache Software License, Version 2.0
+- androidx.media3:media3-ui:1.11.2 — The Apache Software License, Version 2.0
 - androidx.profileinstaller:profileinstaller:1.4.0 — The Apache Software License, Version 2.0
 - androidx.recyclerview:recyclerview:1.4.0 — The Apache Software License, Version 2.0
 - androidx.savedstate:savedstate-android:1.3.1 — The Apache Software License, Version 2.0

@@ -5,12 +5,11 @@
 ## 当前产品与发布
 
 - 名称 OpenList TV，原生 Android OpenList 客户端，优先电视、投影、遥控器，也支持真实横竖屏与触控。
-- 当前版本 `1.0.0`，versionCode `4`，发布仓库 `https://github.com/LoliWolf/OpenListTV`，稳定 Release 标签 `v1.0.0`。
-- 当前开发分支 `dev/1.0.1`，本轮预发布 `1.0.1-preview.11` / versionCode `15`，标签 `v1.0.1-preview.11`，重整原生界面并包含大目录索引、快照复用、公平抽样和沉浸式刷新。用户于 2026-10-30 明确授权提交、推送并发布此版本为 prerelease、非 Latest；稳定版仍为 v1.0.0。该授权不自动延伸到后续版本，不覆盖旧 APK/标签，后续 versionCode 继续递增。
-- 仓库已公开，v1.0.0 已发布为非 draft / 非 prerelease / Latest；发布源提交 ed452bffd4052d34948673e26d3e2c4e0c1e7d91 的 GitHub 构建检查通过。后续只改文档不重发 APK，不移动已发布标签或覆盖旧 Release 附件。
+- 当前稳定版 `1.0.1` / versionCode `16`，发布仓库 `https://github.com/LoliWolf/OpenListTV`，Release 标签 `v1.0.1`，源码在分支 `dev/1.0.1`。用户于 2026-12-25 明确授权提交、推送并发布为正式（非 prerelease）Latest；**发布时尚未执行实机验收清单**，不得写成已验收。合并 main、同步飞书知识库未授权，须另行确认。见下文“1.0.1 转正”。
+- 此前稳定版 `1.0.0`，versionCode `4`，标签 `v1.0.0`，发布源提交 ed452bffd4052d34948673e26d3e2c4e0c1e7d91；main 分支仍停在 1.0.0 文档。预发布 `1.0.1-preview.4/7/11`（code 15 为 preview.11）保留为 prerelease。各次授权只覆盖当次版本；后续 versionCode 从 17 起递增，不移动已发布标签或覆盖旧 Release 附件，只改文档不重发 APK。
 - 包名固定 `io.github.loliwolf.openlisttv`。正式 APK 由 `release` 构建，非 debuggable、开启 R8 与资源裁剪；不能把 debug APK 当正式包。
-- 负责人于 2026-09-07 确认 1.0.0 已实测验收。公开文档保持产品功能与必要限制，不列待验证清单；历史工程记录保存在本机忽略的 artifacts/engineering-history 中，不编造额外测试结论。
-- README 保持简洁：下载、主要功能、真实横版/竖版截图、飞书入口。用户指南在 `docs/USAGE.md`，开发签名在 `docs/BUILDING.md`。
+- 负责人于 2026-09-07 确认 1.0.0 已实测验收；1.0.1 按用户决定先发布、实机验收待做。公开文档保持产品功能与必要限制，不列待验证清单；历史工程记录保存在本机忽略的 artifacts/engineering-history 中，不编造额外测试结论。
+- README 保持简洁：下载、主要功能、真实横版/竖版截图、飞书入口。用户指南在 `docs/USAGE.md`（已合并原预览版说明），架构在 `docs/ARCHITECTURE.md`，开发签名在 `docs/BUILDING.md`，发布说明在 `docs/releases/`。`docs/TEST_REPORT.md` 保留 1.0.0 验收记录（v1.0.0 发布页经 main 链接到它），1.0.1 验收后追加。
 
 ## 用户明确约束
 
@@ -35,7 +34,7 @@ app 依赖 core/data/media；data 与 media 只依赖 core，不互相依赖。C
 
 ### 网络与身份
 
-- OpenList 优先，协议联调基线是 v4.2.6 Local 驱动。其他驱动依靠服务端返回的媒体地址或代理能力接入。
+- OpenList 优先，协议联调基线是 v4.2.10 Local 驱动（2026-12-25 起；此前 v4.2.6）。其他驱动依靠服务端返回的媒体地址或代理能力接入。v4.2.7–4.2.10 对本客户端用到的 login/hash、me、logout、fs/list、fs/get 字段无破坏性变化：fs/get 的 type 对目录改为 FOLDER（客户端只读 raw_url）、related 只对视频计算（客户端不用）、登录失败按来源 IP 计数锁定 5 分钟（429 → RATE_LIMIT）。4.2.8 起的媒体库 / Emby / 转码接口未接入。
 - 账号密码走 `/api/auth/login/hash`。兼容哈希盐仍含上游 AList URL，不能因为项目改名擅自替换。
 - API Authorization 是服务端原始 token，不凭习惯加 Bearer；每次同时检查 HTTP 状态与业务 code。
 - 文件路径按用户相对根处理，不重复拼 base_path；媒体使用 fs/get 返回的 raw_url，不靠猜测 /d/ 或管理接口。
@@ -134,6 +133,14 @@ app 依赖 core/data/media；data 与 media 只依赖 core，不互相依赖。C
 - Manifest还处理screenLayout/smallestScreenSize，避免窗口在TV/窄屏尺寸分类间变化时重建Activity丢播放；纯View布局在onConfigurationChanged/onSizeChanged重排，无需换解码器或重载位图。按钮同时设置TextView.minWidth与View.minimumWidth，不能只改后者，否则系统TV主题的88dp最小宽度仍会把窄屏工具栏挤换行。
 - `tools/modern-ui-smoke.mjs` 是新层级的主遥控/横竖屏回归入口（--player-only可独立复查播放及尺寸切换），modern-upgrade-smoke验证签名覆盖保留，capture-modern-showcase生成真实明暗/横竖截图；`tools/ui-smoke.mjs` 更新了播放器更多菜单路径。部分旧专项UI脚本依赖pre.11平铺控件，不能直接以其找不到旧控件判定产品回归，按本轮层级调整后再使用；低层instrumentation继续有效。SlideshowSetupTest覆盖全部模式、数字校验、分层取消及窗口销毁，PlayerUiActions让原播放器测试走真实更多菜单。真实截图写入忽略的artifacts/modern-ui，不覆盖稳定版README截图。
 
+### 1.0.1 转正
+
+- 范围：只做回归、修复与文档，不加功能。用户于 2026-12-25 授权在实机验收前提交、推送并发布 v1.0.1；实机验收清单仍在 `artifacts/engineering-history/2026-12-25-1.0.1-device-acceptance.md`，验收或用户反馈的问题按 1.0.2 修复（versionCode 17 起，更新校验夹具同步升到 18）。发布 APK 为提交后重新构建、与已测候选逐条目比对的包。
+- 修复触控/空鼠后再按遥控方向键焦点卡在整屏容器：触控模式下只有 focusableInTouchMode 的根容器能持有焦点，全屏矩形在任何方向都没有邻居。MainActivity 根容器改为 `FOCUS_AFTER_DESCENDANTS`（离开触控模式时系统恢复到真实控件）；PlaybackPanel 在控制栏可见而面板自身持焦点时，方向键交给 showControls。不要把根容器改回 FOCUS_BEFORE_DESCENDANTS，也不要去掉面板/根的 focusableInTouchMode（隐藏控制栏时靠它接收按键）。FocusRecoveryTest 用 `input tap` + `input dpad keyevent` 真实注入复现；Instrumentation.setInTouchMode/sendKeyDownUpSync 在 Android 14 不能复现此路径，不能据此判定通过。
+- Media3 1.11.0 → 1.11.2（补丁：MKV 定位、HLS EOF 重试、8 位 PCM、音频 offload）。其余依赖、AGP、compileSdk/targetSdk 36 发布前冻结；lint 剩余告警为依赖新版本提示、UseKtx 风格、代码构造 View 的 ViewConstructor、TV banner 尺寸 VectorRaster 及 UsableSpace，属有意保留，不加 baseline、不关闭检查。Manifest 去掉与默认值相同的 `screenOrientation="unspecified"`。
+- CI actions 固定到 checkout v7.0.1 / setup-java v6.3.0 的提交 SHA（Node 24），仍只有 contents:read。
+- 文档：USAGE 合并原 PREVIEW_1.0.1，ARCHITECTURE 更新为 1.0.1，删除 PREVIEW_1.0.1.md 与 DEVELOPMENT_1.0.1.md（已发布页面链接固定到标签，不受影响）；截图改用 docs/screenshots/1.0.1/。THIRD_PARTY_NOTICES 生成模板改为“设置 → 关于 OpenList TV → 第三方许可”。
+
 ## 构建与本机工具
 
 - JDK 17，Android SDK 36 / Build Tools 36.0.0，Gradle Wrapper 9.6.0，AGP 9.4.0，Kotlin 插件 2.2.10。实际 Kotlin stdlib 由依赖解析到 2.2.21；不要混淆插件与运行库版本。
@@ -141,8 +148,11 @@ app 依赖 core/data/media；data 与 media 只依赖 core，不互相依赖。C
 - 快速检查：`./gradlew :core:test :data:testDebugUnitTest :app:lintDebug :app:assembleDebug`。
 - 实际图片设备测试：构建并在专用设备安装 debug + AndroidTest APK，运行 `io.github.loliwolf.openlisttv.SeamlessSlideshowTest`。覆盖慢网画面、像素、预取深度、坏图、限流、暂停/历史、预算与取消清理。
 - `tools/mock-openlist.mjs` 仅监听本机。默认 18765，demo/demo 为纯测试凭证；`OPENLIST_FIXTURE_PORT=18768 OPENLIST_FIXTURE_SHOWCASE=1` 提供原创演示素材。不得用于生产。
-- `tools/ui-smoke.mjs`、`thumbnail-ui-smoke.mjs`、`slideshow-smoke.mjs`、`rotation-smoke.mjs` 为遥控回归；`update-smoke.mjs <apk>` 验证覆盖升级；`capture-showcase.mjs` 输出真实截图。工程记录写清实际执行的环境和时长。
-- preview.2 增加 core/BrowserAndTimerTest、data/FileDownloaderTest、CatalogTest 的筛选分页、app/LightweightFeaturesTest 与 tools/lightweight-{ui,rotation,upgrade}-smoke.mjs。轮播 UI 自动化先按暂停，再做 hierarchy 轮询，避免进度刷新使 UIAutomator 等待超过控制栏显示时间。预览包操作说明见 `docs/PREVIEW_1.0.1.md`，详细检查仅写本机忽略的 artifacts/engineering-history。
+- 真实服务回归：从官方 Release 下载 OpenList（核对 GitHub 附件 SHA-256 与上游 md5.txt），放入 `mktemp -d /tmp/openlist-tv-server.XXXXXX`；可选放入 AndroidX 固定提交的 silent-black-25s.mp4 为 `Silent25s.mp4`（脚本核对 Git blob）。先起 mock，再 `node tools/real-openlist-fixture.mjs <目录>`（每次新目录，打印实际版本），用 `adb shell am instrument -e realOpenListUrl http://10.0.2.2:18766/ ...data.test/...` 跑 RealOpenListTest（含分页、错误密码、206 条件续传），再跑 `tools/real-video-ui-smoke.mjs`（结束时切回原站点）。
+- 本机 `connectedAndroidTest` 可能因 UTP 依赖下载失败；直接 adb 安装 debug/androidTest APK 后用 `am instrument`。exec 工具结束会杀掉后台子进程，模拟器/mock/真实服务要放在常驻会话里。遥控脚本假设非触控模式：用 `input tap` 的脚本结束前要回到 D-pad 状态，否则后续脚本首个焦点检查会失败。模拟器从快照启动时系统时钟可能停在旧日期，GitHub 证书校验因此失败（应用显示“无法连接更新服务”）；跑更新类脚本前用 `adb shell cmd alarm set-time <毫秒>` 同步时钟，不能据此判定产品缺陷。
+- `tv-test-driver.mjs` 的 focus() 对 pre.11 移入“更多”的动作（排序、站点、设置、退出、播放信息等）自动先打开“更多”，旧脚本因此大多可直接复用；排序/搜索类型等改为二级菜单的步骤仍需按新层级调整。
+- 遥控回归（均只用 mock / 隔离真实服务与专用模拟器）：`modern-ui-smoke.mjs`（主入口）、`ui-smoke.mjs`、`thumbnail-ui-smoke.mjs`、`thumbnail-fallback-smoke.mjs`、`slideshow-smoke.mjs`（四种模式）、`lightweight-{ui,rotation}-smoke.mjs`、`playback-controls-ui-smoke.mjs`、`advanced-index-ui-smoke.mjs`、`index-refresh-ui-smoke.mjs`、`update-settings-ui-smoke.mjs`、`github-update-ui-smoke.mjs`（读公开 GitHub）、`real-video-ui-smoke.mjs`（含坏视频跳过）、`slideshow-memory-smoke.mjs`、`measure-startup.mjs`。覆盖升级：`modern-upgrade-smoke.mjs <新apk>`（会话、轮播参数、更新开关/代理、本机下载）与 `stable-upgrade-smoke.mjs <1.0.0 apk> <新apk>`（先卸载以真实 1.0.0 界面建状态，只限专用只读模拟器）。截图：`capture-modern-showcase.mjs`。1.0.1 转正时退役了依赖 alpha/1.0.0 平铺界面的 upgrade-ui、final-upgrade、form-ui、capture-showcase、update-smoke、lightweight-upgrade、update-settings-upgrade、rotation-smoke（覆盖已并入上述脚本或仪器测试）。工程记录写清实际执行的环境和时长。
+- preview.2 增加 core/BrowserAndTimerTest、data/FileDownloaderTest、CatalogTest 的筛选分页、app/LightweightFeaturesTest 与 tools/lightweight-{ui,rotation}-smoke.mjs。轮播 UI 自动化先按暂停，再做 hierarchy 轮询，避免进度刷新使 UIAutomator 等待超过控制栏显示时间。操作说明见 `docs/USAGE.md`，详细检查仅写本机忽略的 artifacts/engineering-history。
 
 ## 发布密钥与 GitHub
 
@@ -160,8 +170,8 @@ app 依赖 core/data/media；data 与 media 只依赖 core，不互相依赖。C
 - UpdateNetwork 与 OpenList/媒体客户端完全隔离，不修改系统 ProxySelector、Authenticator 或全局代理。支持不含账号密码的 http://host:port、socks5://host:port；另有 HTTPS GitHub 加速前缀模式，前缀须同时支持 API 与 Release 附件。清空为直连；不关闭 TLS、不在代理失败时偷切直连。每次 CDN 跳转仍按配置代理转发，逻辑目的地只允许本仓库官方 API/附件及 GitHub 附件 CDN，无账号 token/cookie。
 - 点击“更新”后 UpdatePackages 前台串行下载，暂停资源传输/列表缩略图，不与播放并行；离开前台取消并等待 IO 退出。64 KiB 缓冲、APK 上限 64 MiB、磁盘余量 64 MiB，目录私有 `files/updates/staging` / `ready`，不混入用户下载。完整长度、可用的 GitHub SHA-256、ZIP 元数据预算、包名/版本/更高 versionCode、非 debuggable 及固定签名信息均须检查；系统安装器再做实际 APK 签名验证和用户确认。损坏缓存不复用，取消不成为 ready。
 - 新增 REQUEST_INSTALL_PACKAGES 是用户本轮指定更新流程的必要权限，不是静默安装授权。Android 8+ 未授权时引导“允许此来源”，返回后继续安装；已授权则下载完成直接请求系统安装器。使用不可导出的 FileProvider，只共享 updates/ready 子目录，content:// + 临时只读授权，显式选系统安装处理程序；不暴露站点/会话/其他私有文件。保留包名和证书，不建议卸载/清数据。
-- 更新测试：先 `node tools/prepare-update-fixture.mjs`，再构建/安装 AndroidTest，运行 `node tools/update-flow-device-tests.mjs`。工具只使用原有兼容签名生成 androidTest 私有校验 APK；**fixture 没有应用代码/启动器，不得安装、发布或当成用户测试包**。设备脚本只允许专用模拟器，在 instrumentation 之外切换/恢复安装 AppOp；Android 撤销此授权会杀进程，不能在测试体 finally 中切权限，否则会把系统行为误当崩溃。Gate/代理/分页的 JVM 测试和 tools/update-settings-{ui,upgrade}-smoke.mjs 覆盖本轮行为。宽 Switch 的 TV 焦点需要显式 verticalFocus 顺序。
-- 每次提升应用版本后核对更新夹具也高于应用，且tools/update-fixture与UpdateFlowTest.release的版本一致；当前私有夹具code16 / preview.12仅用于校验比code15更高的包，不代表真实preview.12版本已开发或发布。不能为让旧夹具通过而放松防降级校验。
+- 更新测试：先 `node tools/prepare-update-fixture.mjs`，再构建/安装 AndroidTest，运行 `node tools/update-flow-device-tests.mjs`。工具只使用原有兼容签名生成 androidTest 私有校验 APK；**fixture 没有应用代码/启动器，不得安装、发布或当成用户测试包**。设备脚本只允许专用模拟器，在 instrumentation 之外切换/恢复安装 AppOp；Android 撤销此授权会杀进程，不能在测试体 finally 中切权限，否则会把系统行为误当崩溃。Gate/代理/分页的 JVM 测试、tools/update-settings-ui-smoke.mjs 与 modern-upgrade-smoke.mjs 覆盖本轮行为。宽 Switch 的 TV 焦点需要显式 verticalFocus 顺序。
+- 每次提升应用版本后核对更新夹具也高于应用，且tools/update-fixture与UpdateFlowTest.release的版本一致；当前私有夹具code17 / 1.0.2-preview.1仅用于校验比code16更高的包，不代表真实1.0.2版本已开发或发布。不能为让旧夹具通过而放松防降级校验。
 - 依赖更新须 `:app:exportNoticeInputs` + `node tools/generate-notices.mjs`，审阅新增许可证。完整许可在 APK 设置中；desugar_jdk_libs 2.1.5 的上游源码归档独立随 Release 提供。
 - 自有代码许可证未指定，不擅自标 MIT/Apache/GPL；第三方授权见 NOTICE.md，不受此状态影响。
 

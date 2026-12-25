@@ -670,6 +670,9 @@ class PlaybackPanel(
                 }
             }
         }
+        // After touch input the overlay buttons cannot take focus, leaving this full-screen panel focused
+        // with no directional neighbour. Hand the remote to the visible controls instead.
+        if (isFocused && event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT) { showControls(); return true }
         if (event.keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER) { hideJob?.cancel(); hideJob = scope.launch { delay(5000); if (!paused && ready) hideControls() } }
         return false
     }

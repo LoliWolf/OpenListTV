@@ -64,7 +64,13 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         root = object : FrameLayout(this) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean = handleRemoteKey(event) || super.dispatchKeyEvent(event)
-        }.apply { background = TvUi.screenBackground(); isFocusable = true; isFocusableInTouchMode = true }
+        }.apply {
+            background = TvUi.screenBackground(); isFocusable = true; isFocusableInTouchMode = true
+            // The root only holds focus as a fallback (touch mode). Preferring children lets the first
+            // remote key after touch input restore a real control; a focused full-screen root has no
+            // directional neighbour, so D-pad navigation would otherwise stay stuck on it.
+            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        }
         setContentView(root)
         sites = SiteStore(this); catalog = (application as TvApplication).catalog
         exportId = savedInstanceState?.getString("download.exportId")

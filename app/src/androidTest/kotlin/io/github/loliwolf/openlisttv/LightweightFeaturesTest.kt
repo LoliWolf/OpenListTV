@@ -269,6 +269,18 @@ class LightweightFeaturesTest {
             main { f.panel.foreground() }; assertEquals(1, f.exits.get())
         }
     }
+    @Test fun remoteKeyMovesFocusFromPanelToVisibleControls() {
+        PlayerFixture().use { f ->
+            eventually { f.files.server.requestCount > 0 }
+            // Paused keeps the controls visible; the panel itself holding focus mirrors touch input.
+            main { f.panel.handleKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE)); f.panel.requestFocus() }
+            main { assertTrue(f.panel.isFocused) }
+            var handled = false
+            main { handled = f.panel.handleKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)) }
+            assertTrue(handled)
+            main { assertEquals("继续", (f.panel.findFocus() as? Button)?.text?.toString()) }
+        }
+    }
     @Test fun informationIsASanitizedSnapshotWithNoExtraRequests() {
         PlayerFixture().use { f ->
             eventually { f.files.server.requestCount >= 2 }
